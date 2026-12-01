@@ -72,7 +72,10 @@ impl<S: Scorer> Judge<S> {
                     "question `{id}`: {n} options; jev-rs currently supports at most {MAX_OPTIONS}"
                 )));
             }
-            let perms = if kind == "choice" {
+            // `choice` options are unordered and `noul` is symmetric (true/false),
+            // so cyclic rotations are a pure position-bias control for both.
+            // `score` keeps its inherent scale order (rotation is not a symmetry).
+            let perms = if kind == "choice" || kind == "noul" {
                 self.cfg.permutations.clamp(1, n)
             } else {
                 1
